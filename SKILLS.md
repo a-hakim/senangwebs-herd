@@ -10,13 +10,30 @@ package: senangwebs-herd
 ## Quick Reference
 
 - **Purpose**: Dashboard/admin panel tab manager with lazy iframes and localStorage persistence
-- **Entry**: `dist/swh.min.js`
+- **Entry**: `src/js/swh.js` → `dist/swh.min.js` (main), `dist/swh.js`, `dist/swh.css`, `dist/swh.min.css`
+- **Global**: `SWH`
 - **Dependencies**: none
 - **Scripts**: `npm run build`, `npm run build:dev`, `npm run watch`, `npm run dev`
 
 ## Workflow
 
-Start in `C:\wamp64\www\sw-libraries\senangwebs-herd`. Read `README.md`, `package.json`, and touched source files. Match existing patterns, CSS prefix `swh-`.
+Work from the repository root. Read `README.md`, `package.json`, and the source files you will touch before editing. Match existing patterns and the `swh-` CSS prefix.
+
+## HTML Data Attributes
+
+| Attribute | Description |
+|---|---|
+| `data-swh` | Container flag for HTML attribute initialization |
+| `data-swh-storage-key` | localStorage key (derived keys `swh-tabs`, `swh-tabs-2`, ... when omitted) |
+| `data-swh-default-tab` | Tab ID to activate when no stored state exists |
+| `data-swh-allow-close` | Flag; allow closing tabs |
+| `data-swh-max-tabs` | Maximum number of open tabs |
+| `data-swh-sandbox` | Iframe sandbox: no value for full sandboxing, or a value with sandbox tokens |
+| `data-swh-tabs-label` | Accessible label for the tab list |
+| `data-swh-tabs` | Tab list container |
+| `data-swh-tab` | Tab button; value is the tab ID |
+| `data-swh-content` | Iframe panel container |
+| `data-swh-iframe` | Iframe for a tab ID; its `data-url` is loaded on first activation |
 
 ## JavaScript API
 
@@ -51,6 +68,9 @@ herd.on(event, callback)
 herd.off(event, callback)
 ```
 
+### Events
+`tabOpened`, `tabClosed`, `tabSwitched`, `tabLoaded`, `maxTabsReached`
+
 ### Behavior Notes
 
 - `closeTab` refuses to close the last remaining tab; `clearTabs` closes all tabs (including the last) and removes the stored state.
@@ -60,9 +80,6 @@ herd.off(event, callback)
 - `sandbox` applies the iframe `sandbox` attribute (`true` = all restrictions, string = tokens); `data-swh-sandbox` is the HTML-attribute equivalent.
 - The tab list gets `aria-label` from `tabsLabel` (default `"Tabs"`) only when no label exists; `destroy()` removes it again.
 - The `.loading` class is applied to iframes while content loads and removed on the `load` event.
-
-### Events
-`tabOpened`, `tabClosed`, `tabSwitched`, `tabLoaded`, `maxTabsReached`
 
 ### Accessibility
 
@@ -85,6 +102,7 @@ herd.off(event, callback)
 
 - Preserve backward compatibility for all method signatures and event names
 - Keep the UMD default export working alongside the `window.SWH` global
+- Keep the `@version` comments in `src/js/swh.js` and `src/css/swh.css` in sync with `package.json`
 - Test with cross-origin iframes (postMessage security)
 - Verify lazy load doesn't re-fetch iframe on tab re-activation
 - Handle iframe load errors gracefully
@@ -95,3 +113,7 @@ herd.off(event, callback)
 npm run build
 npm run dev      # webpack serve for manual testing
 ```
+
+There is no unit test script yet.
+
+Ask the user before running any unit tests, including scripts that run them, unless they have already allowed it in this session.
